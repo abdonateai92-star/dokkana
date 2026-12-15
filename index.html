@@ -93,6 +93,10 @@ header{ background:linear-gradient(160deg,var(--pine),var(--pine2)); padding:12p
 #search{ width:100%; border:none; border-radius:999px; padding:11px 42px 11px 16px; font-size:13.5px;
   background:var(--card); color:var(--ink); outline:none; box-shadow:0 2px 8px rgba(0,0,0,.12); }
 #search::placeholder{ color:var(--mut); }
+#search:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+.searchwrap .search-clear{ position:absolute; inset-inline-end:2px; top:50%; transform:translateY(-50%);
+  width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:var(--ink); font-size:23px; cursor:pointer; }
+#search:not(:placeholder-shown){ padding-inline-end:46px; }
 
 /* شريط العرض الترويجي */
 #announce{ display:none; margin:12px 12px 0; background:linear-gradient(120deg,var(--amber),#f2dc9a);
@@ -298,7 +302,7 @@ header{ background:linear-gradient(160deg,var(--pine),var(--pine2)); padding:12p
 .promorow button{ border:none; background:var(--amber); color:#14100a; border-radius:13px; padding:0 20px; font-weight:800; cursor:pointer; }
 #promoMsg{ font-size:12.5px; margin-top:6px; font-weight:800; }
 .success{ text-align:center; padding:24px 6px; }
-.success .check{ width:84px; height:84px; border-radius:50%; background:var(--mint); display:flex; align-items:center; justify-content:center; margin:4px auto 14px; box-shadow:0 10px 24px rgba(14,159,110,.4); }
+.success .check{ width:84px; height:84px; border-radius:50%; background:var(--mint); display:flex; align-items:center; justify-content:center; margin:4px auto 14px; box-shadow:0 10px 24px rgba(212,175,55,.22); }
 .ordercode{ background:linear-gradient(160deg,var(--pine),var(--pine2)); color:var(--amber);
   font-size:25px; font-weight:900; letter-spacing:3px; border-radius:16px; padding:15px; margin:16px 0;
   box-shadow:0 8px 20px rgba(14,42,35,.3); }
@@ -320,7 +324,7 @@ nav a{ flex:1; text-align:center; padding:9px 0 7px; text-decoration:none; color
 nav a svg{ width:22px; height:22px; }
 nav a.on{ color:var(--terra); border-top-color:var(--amber); }
 nav a{ font-family:'Changa',sans-serif; }
-#toast{ position:fixed; bottom:92px; right:50%; transform:translateX(50%); background:#221a10; color:#14100a;
+#toast{ position:fixed; bottom:92px; right:50%; transform:translateX(50%); background:#221a10; color:#f0e8d5;
   border-radius:999px; padding:12px 22px; font-size:13.5px; font-weight:800; z-index:200; display:none;
   box-shadow:0 8px 24px rgba(14,42,35,.35); max-width:88vw; text-align:center; }
 
@@ -431,8 +435,9 @@ body{ padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
     </button>
   </div>
   <div class="searchwrap">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#14100a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="search" placeholder="دوّر على أي منتج…">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="search" aria-label="دوّر على أي منتج" placeholder="دوّر على أي منتج…" enterkeyhint="search" autocomplete="off">
+    <button type="button" class="search-clear" id="searchClear" aria-label="امسح البحث" hidden>×</button>
   </div>
 </header>
 
@@ -443,7 +448,7 @@ body{ padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
   <div id="sections"></div>
   <div id="recentSec" style="display:none"></div>
   <div id="controls">
-    <span id="count"></span>
+    <span id="count" role="status"></span>
     <select id="sort" onchange="state.sort=this.value;shown=PAGE_SIZE;renderGrid()">
       <option value="new">الأحدث</option>
       <option value="priceAsc">السعر: من الأقل</option>
@@ -597,7 +602,7 @@ body{ padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
     السلة</a>
 </nav>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 <a id="waFab" href="#" target="_blank" rel="noopener" aria-label="كلمنا واتساب"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></svg></a>
 <button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="ارجع لفوق"><svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
@@ -688,10 +693,23 @@ const PAGE_SIZE = 10; let shown = PAGE_SIZE;
 function showMore(){ shown += PAGE_SIZE; renderGrid(); }
 function pickCat(id){ state.cat=id; shown=PAGE_SIZE; renderCats(); renderGrid(); }
 
+function normalizeSearch(value){
+  return String(value ?? "").normalize("NFKC").toLowerCase()
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/[\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/[٠-٩۰-۹]/g, c=>String(c.charCodeAt(0) % 16))
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
 function visibleProducts(){
   let list = state.cat==="all" ? products.slice() : products.filter(p=>p.categoryId===state.cat);
-  const q = state.q.trim();
-  if (q) list = list.filter(p => (p.name||"").includes(q) || (p.description||"").includes(q));
+  const q = normalizeSearch(state.q);
+  if (q){
+    const words = q.split(" ");
+    list = list.filter(p => {
+      const text = normalizeSearch(`${p.name || ""} ${p.description || ""}`);
+      return words.every(word => text.includes(word));
+    });
+  }
   if (state.price==="lt500") list = list.filter(p=>p.price<500);
   else if (state.price==="m") list = list.filter(p=>p.price>=500&&p.price<1000);
   else if (state.price==="gt1000") list = list.filter(p=>p.price>=1000);
@@ -752,7 +770,15 @@ function renderFooter(){
     <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><a href="#" onclick="event.preventDefault();openPolicy()">سياسة الاستبدال والاسترجاع</a></div></div>
     <div class="fcopy">دكانة © 2026 — كل الحقوق محفوظة</div>`;
 }
-function clearSearch(){ const s = $("search"); if (s) s.value = ""; state.q = ""; shown = PAGE_SIZE; renderGrid(); }
+function clearSearch(){
+  $("search").value = ""; $("searchClear").hidden = true;
+  $("search").focus(); state.q = ""; shown = PAGE_SIZE; renderGrid();
+}
+function resetCatalogFilters(){
+  state.cat = "all"; state.price = ""; shown = PAGE_SIZE;
+  renderCats(); renderPriceChips(); renderGrid();
+  $("search").focus();
+}
 function quickAdd(id){
   const p = products.find(x=>x.id===id); if (!p || outOfStock(p)) return;
   if ((p.sizes && p.sizes.length) || (p.colors && p.colors.length)){ openProduct(id); return; }
@@ -794,13 +820,15 @@ function renderPriceChips(){
 function renderGrid(){
   renderSections();
   const list = visibleProducts();
-  $("count").textContent = list.length ? list.length+" منتج" : "";
+  $("gridTitle").textContent = normalizeSearch(state.q) ? "نتائج البحث" : "كل المنتجات";
+  $("count").textContent = list.length ? list.length+" منتج" : (products.length ? "مفيش منتجات مطابقة" : "");
   if (!list.length){
+    $("moreWrap").innerHTML = "";
     const BAG = `<span class="e"><svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>`;
     if (!products.length && !state.q && state.cat==="all")
       $("grid").innerHTML = `<div class="empty">${BAG}<b style="display:block;font-size:18px;font-weight:900;color:var(--ink)">المتجر بيتجهز!</b>المنتجات جاية في الطريق — ارجع لنا قريب</div>`;
     else
-      $("grid").innerHTML = `<div class="empty">${BAG}مفيش منتجات مطابقة — جرّب بحث تاني أو قسم مختلف${state.q?`<button class="clearsearch" onclick="clearSearch()">امسح البحث</button>`:""}</div>`;
+      $("grid").innerHTML = `<div class="empty">${BAG}مفيش منتجات مطابقة. جرّب كلمة تانية أو غيّر الفلاتر.${state.q?`<button class="clearsearch" onclick="clearSearch()">امسح البحث</button>`:""}${state.cat!=="all" || state.price?` <button class="clearsearch" onclick="resetCatalogFilters()">امسح الفلاتر</button>`:""}</div>`;
     return;
   }
   const pageItems = list.slice(0, shown);
@@ -824,7 +852,15 @@ function renderGrid(){
   }).join("");
 }
 
-$("search").addEventListener("input", e => { state.q = e.target.value; shown = PAGE_SIZE; renderGrid(); });
+$("search").addEventListener("input", e => {
+  state.q = e.target.value; $("searchClear").hidden = !state.q; shown = PAGE_SIZE; renderGrid();
+});
+$("searchClear").addEventListener("click", clearSearch);
+$("search").addEventListener("keydown", e => {
+  if (e.isComposing) return;
+  if (e.key === "Enter"){ e.preventDefault(); e.target.blur(); heroGo("controls"); }
+  if (e.key === "Escape" && e.target.value){ e.preventDefault(); clearSearch(); }
+});
 
 /* ---------- نافذة المنتج ---------- */
 /* ---------- شفتها قبل كده (سجل المشاهدة على جهاز الزبون فقط) ---------- */
@@ -996,8 +1032,10 @@ function cartQty(ix,d){ cart[ix].qty = Math.max(1, cart[ix].qty+d); saveCart(); 
 function cartRm(ix){ cart.splice(ix,1); saveCart(); renderCart(); }
 
 /* ---------- إتمام الطلب ---------- */
+const checkoutForm = $("checkoutSheet").innerHTML;
 function openCheckout(){
   if (!cart.length) return;
+  if (!$("fName")) $("checkoutSheet").innerHTML = checkoutForm;
   closeOverlay("cOverlay");
   $("fGov").innerHTML = C.GOVS.map(g=>`<option>${g}</option>`).join("");
   $("orderItems").innerHTML = cart.map(i=>`<div class="oi"><img src="${i.image}" alt=""><span>${i.name}${i.size?(" ("+i.size+")"):""}${i.color?(" ["+i.color+"]"):""}</span><span class="q">×${i.qty} — ${C.eg(i.price*i.qty)}</span></div>`).join("");
@@ -1060,8 +1098,33 @@ function updateVfBox(){
     <b style="font-size:19px">${settings.vodafoneNumber || "(الرقم هيظهر قريبًا)"}</b><br>
     بعد التحويل هنكلمك على واتساب لتأكيد الطلب.`;
 }
-document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener("change", updateVfBox));
+$("checkoutSheet").addEventListener("change", e => { if (e.target.matches('input[name=pay]')) updateVfBox(); });
 
+async function copyOrderCode(){
+  const code = $("newOrderCode");
+  if (!code) return;
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    toast("اتنسخ كود الطلب");
+  } catch {
+    const selection = window.getSelection();
+    if (selection){
+      const range = document.createRange(); range.selectNodeContents(code);
+      selection.removeAllRanges(); selection.addRange(range);
+    }
+    toast("النسخ التلقائي مش متاح. انسخ الكود يدويًا");
+  }
+}
+function openNewOrderTracking(){
+  const code = $("newOrderCode");
+  if (!code) return;
+  $("tCode").value = code.textContent;
+  $("tPhone").value = "";
+  $("trackResult").replaceChildren();
+  lastTracked = null;
+  closeOverlay("oOverlay"); navGo("track");
+  $("tPhone").focus();
+}
 async function placeOrder(){
   const name=$("fName").value.trim(), phone=$("fPhone").value.trim(), addr=$("fAddr").value.trim();
   const remember = $("fRemember") ? $("fRemember").checked : false;
@@ -1098,13 +1161,15 @@ async function placeOrder(){
     const waLink = C.orderWhatsAppLink(settings.whatsappNumber, order, code);
     $("checkoutSheet").innerHTML = `
       <div class="success">
-        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
-        <h2>طلبك وصل يا ${name.split(" ")[0]}!</h2>
-        <p style="margin-top:8px;color:var(--mut)">احتفظ بكود الطلب عشان تتبعه من "تتبع طلبك" تحت</p>
-        <div class="ordercode">${code}</div>
+        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#14100a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
+        <h2>طلبك وصل يا ${C.escHtml(name.split(" ")[0])}!</h2>
+        <p style="margin-top:8px;color:var(--mut)">احتفظ بالكود ده عشان تتابع حالة الطلب.</p>
+        <div class="ordercode" id="newOrderCode">${code}</div>
+        <button type="button" class="ghostbtn" onclick="copyOrderCode()">انسخ كود الطلب</button>
+        <button type="button" class="ghostbtn" onclick="openNewOrderTracking()">تتبّع طلبك</button>
         ${waLink ? `<a class="wbtn" href="${waLink}" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:inline;vertical-align:-2px"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg> ابعت طلبك على واتساب لتأكيد أسرع</a>` : ""}
         <p style="margin-top:12px;font-size:13.5px;color:var(--mut)">هنتواصل معك على <b>${phone}</b> لتأكيد الطلب قبل الشحن.</p>
-        <button class="bigbtn" onclick="location.hash='';location.reload()">كمّل تسوق</button>
+        <button class="bigbtn" onclick="closeOverlay('oOverlay')">كمّل تسوق</button>
       </div>`;
   } catch(e) {
     toast("حصل خطأ أثناء إرسال الطلب — جرب تاني");
